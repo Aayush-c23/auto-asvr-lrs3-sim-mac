@@ -1,0 +1,422 @@
+<!doctype html>
+<html lang="en" data-type="software">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Auto-AVSR · Visual Speech Studio</title>
+  <meta name="description" content="Auto-AVSR visual speech recognition and zero-shot voice recreation studio: lip-reading phonemes, sentence decoding, WER evaluation and Chatterbox voice cloning.">
+  <meta name="page-type" content="software">
+  <meta name="site-kind" content="software">
+  <meta name="theme-color" content="#F7F3E8">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23E5B94E'/%3E%3Cpath d='M10 32c7-10 14-13 22-13s15 3 22 13c-7 11-14 15-22 15s-15-4-22-15z' fill='%2318181B'/%3E%3Cpath d='M18 32h6l4-6 5 13 5-16 4 12 4-8 4 5h4' fill='none' stroke='%23E5B94E' stroke-width='4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="topnav">
+    <div class="topnav-inner">
+      <a class="brand" href="#studio" aria-label="Auto-AVSR Visual Speech Studio — home">
+        <span class="brand-stamp" aria-hidden="true">
+          <svg viewBox="0 0 40 40">
+            <path d="M5 20c4.5-6.5 9.5-9 15-9s10.5 2.5 15 9c-4.5 7-10 10.5-15 10.5S9.5 27 5 20z" fill="#18181B"/>
+            <path d="M8.5 20h5l2.2-4.5 3.2 9 3.2-12 3.2 10 2.2-5.5 2.8 3h1.7" fill="none" stroke="#E5B94E" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-text">
+          <span class="brand-title">Auto-AVSR</span>
+          <span class="brand-sub">Visual Speech Studio</span>
+        </span>
+      </a>
+
+      <nav class="nav-center" aria-label="Studio sections">
+        <a class="nav-pill active" href="#studio" aria-current="page">Studio</a>
+        <a class="nav-pill" href="#pipeline">Pipeline</a>
+        <a class="nav-pill" href="#evaluation">Evaluation</a>
+        <a class="nav-pill" href="#voice">Voice</a>
+        <span class="proof-pill" title="Every clip is stripped with ffmpeg -an and verified with ffprobe (0 audio streams)">
+          <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Audio-Strip: Active
+        </span>
+      </nav>
+
+      <div class="nav-right">
+        <span id="platform-tag" class="tag-mono" title="Single macOS mode — no hardware profile switch">macOS · checking…</span>
+        <button type="button" id="history-toggle" class="btn btn-primary btn-compact" aria-controls="history-drawer" aria-expanded="false">History</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+    <!-- HERO WORKSPACE -->
+    <section id="studio" class="workspace" aria-label="Live studio workspace">
+      <header class="workspace-head">
+        <div class="workspace-title-block">
+          <span class="eyebrow-badge">Live Studio <span class="badge-dot" aria-hidden="true"></span> Visual Speech Engine</span>
+          <h1 class="hero-title">READ LIPS.<br><em>RECREATE VOICES.</em></h1>
+          <svg class="title-swoosh" viewBox="0 0 360 24" preserveAspectRatio="none" aria-hidden="true">
+            <path d="M8 16 C 82 3, 168 2, 228 11 S 326 21, 352 8" fill="none" stroke="#E5B94E" stroke-width="7" stroke-linecap="round"/>
+            <path d="M30 20 C 112 12, 196 11, 326 17" fill="none" stroke="#18181B" stroke-width="1.8" stroke-linecap="round" opacity=".3"/>
+          </svg>
+          <p class="hero-sub">English lip-reading with the Auto-AVSR LRS3 visual CTC engine (int8 ONNX), Whisper ground-truth evaluation, and Chatterbox zero-shot voice cloning — one clip in, phonemes to cloned voice out.</p>
+        </div>
+        <div class="workspace-meta">
+          <span id="pipeline-status-pill" class="pill pill-idle" role="status" aria-live="polite">Pipeline: IDLE</span>
+          <span id="hw-tag" class="tag-mono">MAC · SINGLE MODE</span>
+          <span id="strip-stamp" class="strip-stamp hidden" role="status"><span id="strip-stamp-text">0 Audio Streams Verified</span></span>
+        </div>
+      </header>
+
+      <div id="fixture-banner" class="fixture-banner hidden" role="status">
+        TEST FIXTURE — synthetic layout preview only, not model inference. Never triggered during normal demo runs.
+      </div>
+
+      <div class="media-stage">
+        <article class="input-panel" aria-label="Input feed">
+          <div class="mini-head">
+            <h2>Input Feed</h2>
+            <span id="input-source-tag" class="micro-pill">NO SOURCE</span>
+          </div>
+
+          <div class="viewport input-viewport" id="input-viewport">
+            <video id="input-video" class="preview-video" playsinline muted></video>
+            <div id="input-placeholder" class="viewport-placeholder">
+              <div class="empty-state">
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 10l5-3v10l-5-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>
+                </span>
+                <div class="empty-copy-block">
+                  <p class="empty-title">Your next clip starts here</p>
+                  <p class="empty-text">Record a webcam take, upload an MP4 / MOV / WEBM, or pick a sample clip. Audio is stripped from the video before Auto-AVSR reads it.</p>
+                </div>
+                <button id="placeholder-action" type="button" class="btn btn-secondary btn-small empty-action">Start Recording</button>
+              </div>
+            </div>
+            <div id="rec-pill" class="overlay rec-pill hidden" role="status">
+              <span class="rec-dot" aria-hidden="true"></span> Live Recording <span id="rec-timer">00:00.0</span>
+            </div>
+            <div id="strip-badge" class="overlay strip-badge hidden">
+              <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 8.5l3.2 3.2L13 4.8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              <span id="strip-badge-text">AUDIO STRIPPED FOR AUTO-AVSR INFERENCE (0 Audio Streams)</span>
+            </div>
+          </div>
+
+          <div class="control-bar">
+            <button type="button" id="record-btn" class="btn btn-primary">
+              <span class="btn-dot" aria-hidden="true"></span>
+              <span id="record-btn-label">Start Recording</span>
+            </button>
+            <button type="button" id="upload-video-btn" class="btn btn-secondary">Upload Video</button>
+            <button type="button" id="upload-ref-btn" class="btn btn-secondary">Ref Voice</button>
+            <label class="audio-toggle" for="record-audio-toggle">
+              <input type="checkbox" id="record-audio-toggle" checked>
+              <span class="toggle-box" aria-hidden="true"></span>
+              <span>Webcam audio</span>
+            </label>
+            <span id="ref-file-name" class="file-chip">No ref voice</span>
+            <input type="file" id="video-file-input" accept="video/mp4,video/quicktime,video/webm,video/x-matroska,.mp4,.mov,.webm,.mkv" hidden>
+            <input type="file" id="ref-file-input" accept="audio/wav,audio/mpeg,audio/webm,audio/ogg,audio/flac,.wav,.mp3,.m4a,.ogg,.flac" hidden>
+          </div>
+
+          <div class="samples-row" aria-label="Sample clips">
+            <span class="samples-label">Sample Clips</span>
+            <div id="samples-list" class="samples-list"><span class="muted">Loading…</span></div>
+          </div>
+
+          <p class="hint" id="input-hint">Record or upload a clip — video is normalized to 25 fps H.264, audio is extracted to a separate WAV, and the silent track is verified with ffprobe before inference.</p>
+        </article>
+
+        <aside class="roi-panel" aria-label="Mouth ROI and telemetry">
+          <div class="mini-head">
+            <h2>Mouth ROI Tracker</h2>
+            <span class="micro-pill">25 FPS</span>
+          </div>
+
+          <div class="roi-frame" id="roi-frame">
+            <video id="roi-video" class="roi-video hidden" controls autoplay loop muted playsinline></video>
+            <img id="roi-thumb" class="roi-video hidden" alt="MediaPipe cropped mouth ROI thumbnail" width="224" height="224">
+            <div id="roi-placeholder" class="viewport-placeholder roi-placeholder">
+              <div class="empty-state empty-state-compact">
+                <span class="empty-icon" aria-hidden="true">
+                  <svg viewBox="0 0 24 24"><path d="M3 12c3-4.5 6-6 9-6s6 1.5 9 6c-3 5-6 7-9 7s-6-2-9-7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M6 12h12M8.5 9.2c2 2 5 2 7 0M8.5 14.8c2-2 5-2 7 0" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+                </span>
+                <div class="empty-copy-block">
+                  <p class="empty-title">Awaiting a clip</p>
+                  <p class="empty-text">The exact MediaPipe lip crop Auto-AVSR analyzes plays back here.</p>
+                </div>
+              </div>
+            </div>
+            <span class="roi-chip">MediaPipe · Lip crop</span>
+          </div>
+
+          <div class="track-card">
+            <div class="track-head">
+              <h3>Pipeline Telemetry</h3>
+              <span id="total-latency" class="time-pill">—</span>
+            </div>
+            <div class="telemetry-inline">
+              <div class="metric">
+                <span>Active device</span>
+                <strong id="active-device">—</strong>
+              </div>
+              <div class="metric">
+                <span>Memory</span>
+                <strong id="mem-readout">—</strong>
+              </div>
+            </div>
+            <ol class="stepper" id="stepper" aria-label="Pipeline stage telemetry">
+              <li class="step" data-stage="crop">
+                <span class="step-node"><span class="step-glyph">1</span></span>
+                <span class="step-info"><span class="step-name">Face Crop &amp; Normalization</span><span class="step-detail">Normalize · strip · lip crop</span></span>
+                <span class="step-time">—</span>
+              </li>
+              <li class="step" data-stage="visual_stage1">
+                <span class="step-node"><span class="step-glyph">2</span></span>
+                <span class="step-info"><span class="step-name">Visual Speech CTC</span><span class="step-detail">Auto-AVSR pass</span></span>
+                <span class="step-time">—</span>
+              </li>
+              <li class="step" data-stage="visual_stage2">
+                <span class="step-node"><span class="step-glyph">3</span></span>
+                <span class="step-info"><span class="step-name">Sentence Decoding</span><span class="step-detail">Phonemes → sentence</span></span>
+                <span class="step-time">—</span>
+              </li>
+              <li class="step" data-stage="llm">
+                <span class="step-node"><span class="step-glyph">4</span></span>
+                <span class="step-info"><span class="step-name">LLM Homophone Correction</span><span class="step-detail">Viseme &amp; grammar fix</span></span>
+                <span class="step-time">—</span>
+              </li>
+              <li class="step" data-stage="tts">
+                <span class="step-node"><span class="step-glyph">5</span></span>
+                <span class="step-info"><span class="step-name">Chatterbox Voice Synthesis</span><span class="step-detail">Zero-shot voice clone</span></span>
+                <span class="step-time">—</span>
+              </li>
+            </ol>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PIPELINE DECODE -->
+    <section id="pipeline" class="section" aria-label="Three-stage decoding pipeline">
+      <header class="section-head">
+        <span class="section-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="19" cy="12" r="2.2" fill="currentColor"/></svg>
+        </span>
+        <div class="section-titles">
+          <h2>3-Stage Decoding Pipeline</h2>
+          <p class="section-sub">Phonemes → initial sentence → refined editorial English.</p>
+        </div>
+        <span class="section-meta" id="blocks-meta">Phonemes → Initial Sentence → Refined Sentence</span>
+      </header>
+
+      <div class="blocks-grid">
+        <article class="block-card block-1" id="card-block1">
+          <header class="block-card-head">
+            <span class="block-num" aria-hidden="true">01</span>
+            <div class="block-title-wrap">
+              <span class="tag-gold">Stage 1</span>
+              <h3>Decoded Phonemes</h3>
+              <p class="block-sub">Visual CTC · phoneme head</p>
+            </div>
+            <span class="block-badge" id="block1-badge">—</span>
+          </header>
+          <div class="block-body" id="block1-body">
+            <p class="empty-copy">Run a clip to decode ARPAbet phonemes from the mouth crop.</p>
+          </div>
+          <footer class="block-footer">
+            <div class="confidence-row">
+              <span class="confidence-label">CTC confidence</span>
+              <div class="progress" role="presentation"><div class="progress-fill" id="conf-fill"></div></div>
+              <span class="confidence-value" id="conf-value">—</span>
+            </div>
+            <div class="stat-pills">
+              <span class="stat-chip">Frames <b id="b1-frames">—</b></span>
+              <span class="stat-chip">Processed <b id="b1-processed">—</b></span>
+              <span class="stat-chip">CTC steps <b id="b1-steps">—</b></span>
+            </div>
+          </footer>
+        </article>
+
+        <article class="block-card block-2" id="card-block2">
+          <header class="block-card-head">
+            <span class="block-num" aria-hidden="true">02</span>
+            <div class="block-title-wrap">
+              <span class="tag-gold">Stage 2</span>
+              <h3>Initial Sentence</h3>
+              <p class="block-sub">Visual sentence reconstruction</p>
+            </div>
+            <span class="block-badge" id="block2-badge">—</span>
+          </header>
+          <div class="block-body" id="block2-body">
+            <p class="empty-copy">The raw visual CTC sentence appears here before post-processing.</p>
+          </div>
+          <footer class="block-footer">
+            <p class="block-note" id="block2-note">—</p>
+          </footer>
+        </article>
+
+        <article class="block-card block-3" id="card-block3">
+          <header class="block-card-head">
+            <span class="block-num" aria-hidden="true">03</span>
+            <div class="block-title-wrap">
+              <span class="tag-gold tag-refined">Refined</span>
+              <h3>LLM Post-Processed</h3>
+              <p class="block-sub">Viseme-aware grammar &amp; homophone repair</p>
+            </div>
+            <span class="block-badge" id="block3-badge">—</span>
+          </header>
+          <div class="block-body" id="block3-body">
+            <p class="empty-copy">The final refined sentence lands here with word-level change chips.</p>
+          </div>
+          <footer class="block-footer">
+            <div class="change-chips" id="block3-changes"></div>
+            <p class="block-note" id="block3-note">—</p>
+          </footer>
+        </article>
+      </div>
+    </section>
+
+    <!-- EVALUATION + VOICE -->
+    <section id="evaluation" class="section split-section" aria-label="Evaluation and voice recreation">
+      <article class="panel eval-panel">
+        <header class="panel-head">
+          <div>
+            <span class="tag-gold">Ground Truth</span>
+            <h2>Evaluation</h2>
+          </div>
+          <span id="asr-tag" class="micro-pill">WHISPER —</span>
+        </header>
+
+        <div id="eval-empty" class="eval-empty-slot"></div>
+
+        <div id="eval-stack" class="eval-stack hidden">
+          <div class="eval-box said">
+            <span class="eval-label">Your Said Sentence</span>
+            <p class="eval-text" id="said-text">—</p>
+          </div>
+          <div class="eval-box guessed">
+            <span class="eval-label">Our Guessed Sentence</span>
+            <p class="eval-text" id="guessed-text">—</p>
+          </div>
+        </div>
+
+        <div class="metrics-row">
+          <div class="metric-card">
+            <span>WER</span>
+            <strong id="wer-value">—</strong>
+          </div>
+          <div class="metric-card">
+            <span>CER</span>
+            <strong id="cer-value">—</strong>
+          </div>
+          <div class="metric-card status-card">
+            <span>Match Status</span>
+            <span id="match-status" class="status-badge status-idle">AWAITING RUN</span>
+          </div>
+        </div>
+
+        <p class="diff-legend" aria-hidden="true">
+          <span class="legend-item"><span class="tok tok-equal">match</span></span>
+          <span class="legend-item"><span class="tok tok-replace">replaced</span></span>
+          <span class="legend-item"><span class="tok tok-delete">deleted</span></span>
+          <span class="legend-item"><span class="tok tok-insert">inserted</span></span>
+        </p>
+      </article>
+
+      <article id="voice" class="panel voice-panel">
+        <header class="panel-head">
+          <div>
+            <span class="tag-gold">Voice Studio</span>
+            <h2>Voice Recreation</h2>
+          </div>
+          <span id="tts-tag" class="micro-pill">CHATTERBOX —</span>
+        </header>
+
+        <div class="synth-box">
+          <span class="eval-label">Final Synthesized Text</span>
+          <p class="synth-text" id="synth-text">—</p>
+        </div>
+
+        <div class="voice-source-row">
+          <div class="segmented" role="radiogroup" aria-label="Voice cloning source for the next run">
+            <label class="seg-option">
+              <input type="radio" name="voice-source" value="clone_input" checked>
+              <span>Clone Clip Speaker</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="voice-source" value="upload_ref">
+              <span>Upload Ref</span>
+            </label>
+            <label class="seg-option">
+              <input type="radio" name="voice-source" value="default">
+              <span>Default Voice</span>
+            </label>
+          </div>
+          <span class="micro-note">applies to next run</span>
+        </div>
+
+        <div id="voice-empty"></div>
+
+        <div id="voice-ready" class="voice-ready hidden">
+          <div class="players-stack">
+            <div class="wave-player" id="player-original">
+              <div class="wave-head">
+                <span class="wave-label">Original Extracted Voice</span>
+                <span class="wave-time" data-role="time">0:00 / 0:00</span>
+              </div>
+              <canvas class="wave-canvas" height="72" aria-label="Original extracted voice waveform"></canvas>
+              <div class="wave-controls">
+                <button type="button" class="wave-play" data-role="play" aria-label="Play original extracted voice" disabled>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon-play" d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"/><path class="icon-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+                </button>
+                <span class="wave-status" data-role="status">No audio loaded</span>
+              </div>
+            </div>
+
+            <div class="wave-player" id="player-recreated">
+              <div class="wave-head">
+                <span class="wave-label">Recreated Cloned Voice · Chatterbox</span>
+                <span class="wave-time" data-role="time">0:00 / 0:00</span>
+              </div>
+              <canvas class="wave-canvas" height="72" aria-label="Recreated voice waveform"></canvas>
+              <div class="wave-controls">
+                <button type="button" class="wave-play" data-role="play" aria-label="Play recreated cloned voice" disabled>
+                  <svg viewBox="0 0 16 16" aria-hidden="true"><path class="icon-play" d="M4 2.5l9 5.5-9 5.5z" fill="currentColor"/><path class="icon-pause" d="M4 2.5h3v11H4zM9 2.5h3v11H9z" fill="currentColor"/></svg>
+                </button>
+                <span class="wave-status" data-role="status">No audio loaded</span>
+                <a id="download-wav" class="btn btn-secondary btn-small is-disabled" href="#" download="autoavsr_recreated.wav" aria-disabled="true">Download WAV</a>
+              </div>
+            </div>
+          </div>
+          <p class="block-note" id="tts-note">—</p>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span class="footer-item">Job ID <code id="footer-job-id">—</code></span>
+      <span class="footer-item">Silent video <code id="footer-silent">—</code></span>
+      <span class="footer-item" id="footer-strip">Audio streams: —</span>
+      <span class="footer-item footer-cache" id="footer-cache">—</span>
+    </div>
+  </footer>
+
+  <div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+  <aside id="history-drawer" class="drawer" aria-label="Session history" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2>Session History</h2>
+        <p class="drawer-sub">Past runs persisted locally in temp/history.json.</p>
+      </div>
+      <button type="button" id="history-close" class="btn btn-secondary btn-small">Close</button>
+    </div>
+    <div id="history-list" class="history-list">
+      <p class="muted">No runs yet.</p>
+    </div>
+  </aside>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
